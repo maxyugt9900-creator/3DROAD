@@ -21,7 +21,45 @@
 <div id=mini><canvas id=map width=196 height=392></canvas>空間導覽</div>
 <footer><b>WASD</b> 移動　 <b id=mode>移鼠轉向 · 點一下鎖定</b>　Esc 暫停　 <b>Shift</b> 跑步　 <b>V</b> 視角　 <b>M</b> 地圖</footer>
 <div id=stick><div id=knob></div></div><button id=run>跑步</button><button id=act hidden></button><button hidden id=take></button><div role=status id=note></div><div id=caption></div>
-<div id=panel hidden><button style="float:right" id=closeP>X</button><small>QUICK TRAVEL</small><h2>想去哪裡？</h2><div id=places></div><hr><b>港灣煙火 ｜ 找到三枚徽章</b><p id=clues></p>靠近後按 F 或點拾取。<button hidden id=again>重播港灣煙火</button><hr><p>點選地點直達，或沿走廊自由探索。靠近電視和遊戲桌時，可按 E 操作。</p><p>電腦用 WASD 或方向鍵走動，移動滑鼠看四周，單擊畫面可鎖定滑鼠連續轉向，Esc 暫停，按住 Alt 可暫停未鎖定的轉向。手機用左搖桿移動，右側滑動轉頭，按住跑步加速。</p><p>點右上角的時段按鈕或按 L 可切換日光、夕照與夜景。窗外為想像的港灣景色。開啟語音導覽後，進入各區會自動解說。再次點選可關閉。</p><small>依影片重建 · 尺寸為估算</small></div>
+<div id=panel hidden><button style="float:right" id=closeP>X</button><small>QUICK TRAVEL</small><h2>想去哪裡？</h2><div id=places></div><hr><b>港灣煙火 ｜ 找到三枚徽章</b><p id=clues></p>靠近後按 F 或點拾取。<button hidden id=again>重播港灣煙火</button><hr><b>夜班來信 ｜ 電視裡的信差</b><p>夜晚靠近客廳電視，按 G 或點「邀請小鈴」，接過她的信。</p><button id=meet>前往夜間客廳</button><button id=reread hidden>重讀來信</button><hr><p>點選地點直達，或沿走廊自由探索。靠近電視和遊戲桌時，可按 E 操作。</p><p>電腦用 WASD 或方向鍵走動，移動滑鼠看四周，單擊畫面可鎖定滑鼠連續轉向，Esc 暫停，按住 Alt 可暫停未鎖定的轉向。手機用左搖桿移動，右側滑動轉頭，按住跑步加速。</p><p>點右上角的時段按鈕或按 L 可切換日光、夕照與夜景。窗外為想像的港灣景色。開啟語音導覽後，進入各區會自動解說。再次點選可關閉。</p><small>依影片重建 · 尺寸為估算</small></div>
+<style>
+#panel{z-index:4}
+#invite{position:fixed;bottom:90px;left:calc(50% + 72px);background:#402f58;color:#ffe3f1;border-color:#edbae7;white-space:nowrap}
+body:has(#guest[open])>:not(#guest,#view),.ins #invite{display:none!important}
+#guest{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:white}
+#guest::backdrop{background:transparent}
+#leave{position:absolute;right:4%;top:4%;z-index:3}
+#talk{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;padding:12px 20px;background:#19162eeb;border:1px solid #efc1fd66;border-radius:22px;line-height:1.7;font-size:16px}
+#talk b{color:#ffbde7;margin-right:12px}
+#openMail,#meet{background:#ffd9ed;color:#46284b}
+#openMail{margin-left:10px}
+#letter{position:absolute;inset:0;margin:auto;width:min(92%,540px);height:min(82%,690px);overflow:auto;background:#fff9ee;color:#34273b;box-shadow:0 0 0 150vmax #130e25b8;border-radius:20px;padding:clamp(20px,5vw,44px);line-height:2;letter-spacing:.04em;font:17px/2 serif}
+#letter,#letter *{touch-action:pan-y;user-select:text}
+#letter small{color:#96536c}#letter h2{font-size:clamp(19px,4vw,25px);margin:.2em auto}#letter button{background:#493651}
+@media(pointer:coarse),(max-width:800px){#invite{bottom:141px;left:calc(50% + 56px)}#talk{font-size:13px;padding:9px}#openMail{padding:8px}}
+@media(max-height:510px){#invite{bottom:26px}#talk{bottom:2%}}
+</style>
+<button hidden id=invite>G　邀請小鈴</button>
+<dialog id=guest aria-label="電視裡的信差"><button id=leave>返回房間 ×</button>
+<div id=talk><b>小鈴</b><span id=words></span><button hidden id=openMail>拆信</button></div>
+<article hidden id=letter tabindex="0"><small>HEARTFLOW　／　夜班來信　01</small>
+<h2>交班以後，留一盞燈</h2>
+<p>夜裡十一點五十九分，我在交班簿上補了一個「七」。那一筆寫得很重，翻到下一頁，還摸得到凹痕。</p>
+<p>接班的人看了一眼，說：「好，我來了。」</p>
+<p>回家路上，我在兩個紅燈前，又把那串櫃號默念了兩遍。</p>
+<p>客廳的電視亮著。螢幕裡坐著一個綁粉紅蝴蝶結的小女孩，兩隻腳懸在港邊的堤岸上。她手裡拿著一本跟場站一模一樣的簿子。</p>
+<p>「你還有一項沒交。」她說。</p>
+<p>我連安全帽都沒放下。「哪一櫃？」</p>
+<p>她把簿子翻過來。上頭只有一行字。</p>
+<p><strong>今天有什麼事，想留到明天？</strong></p>
+<p>我想了很久，寫下「練十顆反手」。她歪著頭，拿鉛筆把「十顆」圈了起來，在旁邊畫了一張笑臉。</p>
+<p>「你也打球？」我問。</p>
+<p>「我撿球很快。」她伸手穿過電視櫃，從最底下摸出一顆沾了灰的白球。「你看，去年那顆。」</p>
+<p>我笑了。直到這時候，才發現自己的手還緊緊握著車鑰匙。</p>
+<p>那晚，我在玄關放下鑰匙，順手把球拍擱在鞋櫃上。關燈前，我聽見客廳傳來很輕的兩聲。</p>
+<p>嗒。嗒。</p>
+<p>小鈴已經在練發球了。</p>
+<hr><button id=finish>收好信，回到房間</button></article></dialog>
 <script>
 /*The MIT License
 
@@ -419,7 +457,7 @@ function go(i){[,x,z,yaw]=spots[i];dir=yaw;pitch=[-.20,-.26,-.16,-.37,-.27,-.34,
 spots.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);$('places').append(b)})
 const actions=[[.95,-1.29,'電視開關',tv],[3.37,-4.52,'螢幕開關',pc],[-3.54,11.83,'電視開關',tv2],[3.26,-2,'近看收藏',()=>{x=2.31;z=-2;yaw=1.571;pitch=-.22;if(!fp)toggle()}]];
 $('act').onclick=()=>nearby?.[3]();
-onkeydown=e=>{if(e.repeat)return;let k=e.code;if(k=='KeyC'||(k=='Escape'&&inspecting))return showHero();if(inspecting)return;if(k=='KeyM'||(k=='Escape'&&!$('panel').hidden))return menu();if(!$('panel').hidden)return;if(k==='Escape'){follow(false);document.exitPointerLock?.();return}if(k==='KeyF')collect();if(k=='KeyL')setTime((phase+1)%3);if(k=='KeyV')toggle();if(k=='KeyE')nearby?.[3]();if(k=='KeyR')go(0);keys[k]=1}
+onkeydown=e=>{if(e.repeat||guest.open)return;let k=e.code;if(k==='KeyG'&&atTV()&&!inspecting)return visit();if(k=='KeyC'||(k=='Escape'&&inspecting))return showHero();if(inspecting)return;if(k=='KeyM'||(k=='Escape'&&!$('panel').hidden))return menu();if(!$('panel').hidden)return;if(k==='Escape'){follow(false);document.exitPointerLock?.();return}if(k==='KeyF')collect();if(k=='KeyL')setTime((phase+1)%3);if(k=='KeyV')toggle();if(k=='KeyE')nearby?.[3]();if(k=='KeyR')go(0);keys[k]=1}
 onkeyup=e=>keys[e.code]=0;onblur=reset;let lx,ly;
 let freeLook=true, sample=null;
 function follow(v){freeLook=v;sample=null;$('mode').textContent=v?'移鼠轉向 · 點一下鎖定':'轉向暫停 · 點畫面恢復'}
@@ -598,7 +636,79 @@ function portrait(now){
  render.render(studio,lens)
 }
 
-function frame(now){if(inspecting){prev=now;portrait(now);requestAnimationFrame(frame);return}head.rotation.y=0;upper.rotation.x=0;let dt=Math.min(.045,(now-prev)/1000);prev=now;
+const guest=$('guest'),letter=$('letter'),mailKey='hf.room.letter01';
+let unlocked=false,arrival=0,away=false;
+try{unlocked=localStorage.getItem(mailKey)==='yes'}catch{}
+$('reread').hidden=!unlocked;
+const spirit=set(new T.Group(),0,0,0,scene);spirit.visible=false;
+const doll=set(new T.Group(),0,.1,0,spirit),silk=flat('#fff8ef'),hair=flat('#60518e'),curl=flat('#806cb3'),rose=flat('#ff84b1'),star=flat('#ffe49a'),pupil=flat('#392751');
+function bead(p,m,a,b,d,w,h,l){return ball(a,b,d,w,h,l,m,p)}
+bead(doll,hair,0,.014,-.045,.31,.287,.253);
+bead(doll,silk,0,-.015,.025,.267,.234,.23);
+let eyes=[];
+for(let s of [-1,1]){
+ bead(doll,curl,s*.258,-.067,.012,.056,.181,.113).rotation.z=s*.15;
+ bead(doll,hair,s*.123,.16,.155,.155,.081,.084).rotation.z=-s*.48;
+ let eye=set(new T.Group(),s*.094,-.022,.239,doll);eyes.push(eye);
+ bead(eye,pupil,0,0,0,.031,.045,.02);bead(eye,silk,-.008,.016,.019,.011,.011,.006);
+ bead(doll,rose,s*.154,-.077,.197,.043,.018,.017);
+ bead(doll,rose,.196+s*.052,.215,.176,.068,.053,.038).rotation.z=s*.46
+}
+bead(doll,star,.196,.215,.211,.034,.034,.023);
+let smile=set(new T.Mesh(new T.TorusGeometry(.034,.006,8,22,Math.PI),pupil),0,-.073,.25,doll);smile.rotation.z=Math.PI;
+const gown=flat('#dfd9ff');
+rod(0,-.248,0,.133,.3,gown,spirit,1.7);
+for(let j=0;j<10;j++)bead(spirit,gown,.169*Math.cos(j*.628),-.392,.169*Math.sin(j*.628),.067,.063,.067);
+let hands=[];
+for(let s of [-1,1]){
+ let arm=set(new T.Group(),s*.129,-.175,0,spirit);hands.push(arm);
+ bead(arm,silk,s*.094,0,.045,.122,.053,.06)
+}
+let envelope=set(new T.Group(),0,-.228,.21,spirit);
+box(0,0,0,.224,.137,.012,flat('#fff2ca'),0,envelope);
+for(let s of [-1,1])box(s*.052,.03,.009,.13,.008,.006,rose,0,envelope).rotation.z=s*.57;
+bead(envelope,rose,0,-.007,.017,.024,.024,.009);
+const dust=[];
+for(let j=0;j<9;j++){
+ let sparkle=set(new T.Group(),0,0,0,spirit);dust.push(sparkle);
+ for(let k=0;k<2;k++)bead(sparkle,star,0,0,0,.009,.047,.008).rotation.z=k*1.57
+}
+const film=new T.PerspectiveCamera(39,1,.02,20);
+function visit(read=false){
+ if(guest.open||inspecting)return;
+ away=freeLook&&!document.pointerLockElement;
+ document.exitPointerLock?.();reset();$('panel').hidden=true;audio.pause();$('caption').textContent='';
+ hero.visible=foot.visible=false;
+ arrival=performance.now();spirit.visible=true;letter.hidden=true;$('talk').hidden=false;$('openMail').hidden=true;
+ guest.showModal();if(read&&unlocked)readStory()
+}
+function readStory(){if(!unlocked)return;letter.hidden=false;$('talk').hidden=true;letter.scrollTop=0;letter.focus()}
+function depart(){
+ guest.close();spirit.visible=false;reset();follow(away);if(sound)say()
+}
+guest.oncancel=e=>{e.preventDefault();depart()};
+$('finish').onclick=$('leave').onclick=depart;
+$('reread').onclick=()=>visit(true);$('openMail').onclick=readStory;
+function atTV(){return nearby===actions[0]&&zone===0&&phase===2&&$('panel').hidden}
+$('invite').onclick=()=>{if(atTV())visit()};
+$('meet').onclick=()=>{go(0);x=-.48;z=-1.29;yaw=Math.PI/2;pitch=-.08;setTime(2);if(!fp)toggle();follow(true)};
+function storyFrame(now){
+ const t=(now-arrival)*.001,smooth=v=>T.MathUtils.smoothstep(v,0,1),out=smooth((t-.9)/2.4);
+ film.aspect=innerWidth/innerHeight;film.updateProjectionMatrix();
+ film.position.set(-Math.max(1.65,1.32/film.aspect),1.47,-1.3);film.lookAt(.6,1.37,-1.3);
+ spirit.rotation.y=-Math.PI/2;
+ spirit.position.set(1.31-.41*smooth(t/1.28)-.78*out,1.23+.3*smooth(t/1.5)+.039*Math.sin(3*t),-1.3+.12*Math.sin(2*t));
+ spirit.scale.setScalar(.52+.43*out);doll.rotation.z=.16*Math.sin(2.7*t);
+ for(let eye of eyes)eye.scale.y=1-.94*Math.pow(Math.max(0,Math.cos(2.35*t)),70);
+ hands[0].rotation.z=-.24;hands[1].rotation.z=.59+.48*Math.sin(7*t);
+ envelope.scale.setScalar(.001+smooth((t-2.3)/.8));envelope.rotation.z=.09*Math.sin(t*3);
+ dust.forEach((p,i)=>{let a=i*2.4+t*.53;p.position.set(.48*Math.cos(a),.54*Math.sin(a),.13);p.scale.setScalar(.55+.43*Math.sin(i+t*3))});
+ const msg=t<1.5?'叩叩，可以從這邊出來嗎？':t<3.3?'蝴蝶結差點卡住了！':'有一封從港邊寄來的信。';
+ if($('words').textContent!==msg)$('words').textContent=msg;
+ if(t>=3.3){$('openMail').hidden=false;if(!unlocked){unlocked=true;$('reread').hidden=false;try{localStorage.setItem(mailKey,'yes')}catch{}}}
+ clockHF.value=t;render.render(scene,film)
+}
+function frame(now){if(guest.open){prev=now;storyFrame(now);requestAnimationFrame(frame);return}if(inspecting){prev=now;portrait(now);requestAnimationFrame(frame);return}head.rotation.y=0;upper.rotation.x=0;let dt=Math.min(.045,(now-prev)/1000);prev=now;
 let u=(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0)+joy[0],v=(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0)-joy[1],l=Math.hypot(u,v),s=dt*(keys.ShiftLeft||keys.ShiftRight||running?4:2.15)/Math.max(1,l),sn=Math.sin(yaw),cs=Math.cos(yaw),dx=(u*cs+v*sn)*s,dz=(u*sn-v*cs)*s;
 if(ok(x+dx,z))x+=dx;if(ok(x,z+dz))z+=dz;
 if(l>.05){walk+=s*4.8;let dif=Math.atan2(dx,-dz)-dir;dir+=Math.atan2(Math.sin(dif),Math.cos(dif))*Math.min(1,dt*14)}
@@ -609,6 +719,6 @@ for(let d=.04;d<wanted;d+=.05){let a=x-sn*d*cp,b=z+cs*d*cp,y=h-sp*d;if(y>2.83||y
 dist=Math.min(wanted,dist+dt*4);hero.visible=foot.visible=dist>1.38;let reach=hero.visible?dist:dist*.16;camera.position.set(x-sn*cp*reach,h-sp*reach,z+cs*cp*reach);camera.rotation.set(pitch,-yaw,0,'YXZ');
 let q=z>9.3?1:z>4?(x>-.74?3:2):x>1.35&&z<-.55?(z< -2.8?5:6):z>1.23&&x> -1.56?4:0;
 if(q!=zone){zone=q;$('loc').textContent=spots[q][0];say()}
-nearby=actions.slice().sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1])).find(([a,b])=>Math.hypot(x-a,z-b)<2.35&&(a!=.95||x<1.2)&&(a!=3.26||x>1.44)&&(a!=3.37||z< -2.7));$('act').hidden=!nearby;if(nearby)$('act').textContent='E　'+nearby[2];updateMedals(now*.001);finale.value=started>=0&&now-started<16560&&phase===2?(now-started)*.001:-1;map();clockHF.value=now*.001;render.render(scene,camera);requestAnimationFrame(frame)}
+nearby=actions.slice().sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1])).find(([a,b])=>Math.hypot(x-a,z-b)<2.35&&(a!=.95||x<1.2)&&(a!=3.26||x>1.44)&&(a!=3.37||z< -2.7));$('act').hidden=!nearby;if(nearby)$('act').textContent='E　'+(nearby===actions[0]&&phase!==2?'電視開關 · 夜晚有信':nearby[2]);updateMedals(now*.001);finale.value=started>=0&&now-started<16560&&phase===2?(now-started)*.001:-1;$('invite').hidden=!atTV();map();clockHF.value=now*.001;render.render(scene,camera);requestAnimationFrame(frame)}
 frame(prev);
 </script></html>
