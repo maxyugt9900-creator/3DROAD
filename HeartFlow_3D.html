@@ -10,12 +10,18 @@
 #weather{position:fixed;top:84px;right:132px;color:#f7d498}#weather:hover,#weather:active{color:#182433;background:#ffd583}.ins #weather{display:none}
 @media(pointer:coarse),(max-width:800px){#weather{top:63px;right:100px}#inspect{top:63px;right:10px}}
 @media(max-width:368px){#weather{top:40px;right:99px}#inspect{top:40px}}
+#count{font:12px monospace}header,footer{pointer-events:none}
+#take,#note{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;background:#102337ef;color:#ffdb8d;border:1px solid #ffdc8e99;border-radius:14px;padding:11px 16px}
+#take{bottom:146px}#note{top:24%;pointer-events:none;font-size:clamp(11px,3vw,15px)}
+#note:empty,.ins #take,.ins #note{display:none!important}#caption{bottom:202px}
+@media(pointer:coarse),(max-width:800px){#take{bottom:195px}#caption{bottom:245px}}
+@media(max-height:510px){#take{bottom:78px}#caption{bottom:126px}#note{top:32%}}
 </style>
-<canvas id=view></canvas><button id=weather title="切換日光、夕照、夜景 (L)">夕照 ↻</button><button id=inspect>人物檢視</button><div id=ward><section><small>HF / PORT 01</small><h1>場站專責人員</h1></section><button id=exitHero>返回導覽</button><nav><button id=spin>轉身</button> <button id=zoom>全身</button>　左右拖曳旋轉</nav></div><header><small>HF / HOME TOUR</small><h1 id=loc>客廳</h1></header><div id=tools><button id=cam>切第一人稱</button><button id=voice>▷ 導覽</button><button id=menu>地圖</button></div>
+<canvas id=view></canvas><button id=weather title="切換日光、夕照、夜景 (L)">夕照 ↻</button><button id=inspect>人物檢視</button><div id=ward><section><small>HF / PORT 01</small><h1>場站專責人員</h1></section><button id=exitHero>返回導覽</button><nav><button id=spin>轉身</button> <button id=zoom>全身</button>　左右拖曳旋轉</nav></div><header><small>HF / HOME TOUR</small><h1 id=loc>客廳</h1><b id=count></b></header><div id=tools><button id=cam>切第一人稱</button><button id=voice>▷ 導覽</button><button id=menu>地圖</button></div>
 <div id=mini><canvas id=map width=196 height=392></canvas>空間導覽</div>
-<footer><b>WASD</b> 移動　 <b>滑鼠拖曳</b> 環視　 <b>Shift</b> 跑步　 <b>V</b> 視角　 <b>M</b> 地圖</footer>
-<div id=stick><div id=knob></div></div><button id=run>跑步</button><button id=act hidden></button><div id=caption></div>
-<div id=panel hidden><button style="float:right" id=closeP>X</button><small>QUICK TRAVEL</small><h2>想去哪裡？</h2><div id=places></div><p>點選地點直達，或沿走廊自由探索。靠近電視和遊戲桌時，可按 E 操作。</p><p>電腦用 WASD 或方向鍵走動，拖曳看四周，雙擊畫面鎖定滑鼠，Esc 解除。手機用左搖桿移動，右側滑動轉頭，按住跑步加速。</p><p>點右上角的時段按鈕或按 L 可切換日光、夕照與夜景。窗外為想像的港灣景色。開啟語音導覽後，進入各區會自動解說。再次點選可關閉。</p><small>依影片重建 · 尺寸為估算</small></div>
+<footer><b>WASD</b> 移動　 <b id=mode>移鼠轉向 · 點一下鎖定</b>　Esc 暫停　 <b>Shift</b> 跑步　 <b>V</b> 視角　 <b>M</b> 地圖</footer>
+<div id=stick><div id=knob></div></div><button id=run>跑步</button><button id=act hidden></button><button hidden id=take></button><div role=status id=note></div><div id=caption></div>
+<div id=panel hidden><button style="float:right" id=closeP>X</button><small>QUICK TRAVEL</small><h2>想去哪裡？</h2><div id=places></div><hr><b>港灣煙火 ｜ 找到三枚徽章</b><p id=clues></p>靠近後按 F 或點拾取。<button hidden id=again>重播港灣煙火</button><hr><p>點選地點直達，或沿走廊自由探索。靠近電視和遊戲桌時，可按 E 操作。</p><p>電腦用 WASD 或方向鍵走動，移動滑鼠看四周，單擊畫面可鎖定滑鼠連續轉向，Esc 暫停，按住 Alt 可暫停未鎖定的轉向。手機用左搖桿移動，右側滑動轉頭，按住跑步加速。</p><p>點右上角的時段按鈕或按 L 可切換日光、夕照與夜景。窗外為想像的港灣景色。開啟語音導覽後，進入各區會自動解說。再次點選可關閉。</p><small>依影片重建 · 尺寸為估算</small></div>
 <script>
 /*The MIT License
 
@@ -413,14 +419,98 @@ function go(i){[,x,z,yaw]=spots[i];dir=yaw;pitch=[-.20,-.26,-.16,-.37,-.27,-.34,
 spots.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);$('places').append(b)})
 const actions=[[.95,-1.29,'電視開關',tv],[3.37,-4.52,'螢幕開關',pc],[-3.54,11.83,'電視開關',tv2],[3.26,-2,'近看收藏',()=>{x=2.31;z=-2;yaw=1.571;pitch=-.22;if(!fp)toggle()}]];
 $('act').onclick=()=>nearby?.[3]();
-onkeydown=e=>{if(e.repeat)return;let k=e.code;if(k=='KeyC'||(k=='Escape'&&inspecting))return showHero();if(inspecting)return;if(k=='KeyM'||(k=='Escape'&&!$('panel').hidden))return menu();if(!$('panel').hidden)return;if(k=='KeyL')setTime((phase+1)%3);if(k=='KeyV')toggle();if(k=='KeyE')nearby?.[3]();if(k=='KeyR')go(0);keys[k]=1}
-onkeyup=e=>keys[e.code]=0;onblur=reset;document.onpointerlockchange=reset;
-view.ondblclick=()=>{if(!inspecting&&matchMedia('(pointer:fine)').matches)view.requestPointerLock?.()?.catch(()=>{})}
-let lx,ly;view.onpointerdown=e=>{lx=e.clientX;ly=e.clientY;if(!$('panel').hidden){menu();return}drag=e.pointerId;view.setPointerCapture(drag)}
+onkeydown=e=>{if(e.repeat)return;let k=e.code;if(k=='KeyC'||(k=='Escape'&&inspecting))return showHero();if(inspecting)return;if(k=='KeyM'||(k=='Escape'&&!$('panel').hidden))return menu();if(!$('panel').hidden)return;if(k==='Escape'){follow(false);document.exitPointerLock?.();return}if(k==='KeyF')collect();if(k=='KeyL')setTime((phase+1)%3);if(k=='KeyV')toggle();if(k=='KeyE')nearby?.[3]();if(k=='KeyR')go(0);keys[k]=1}
+onkeyup=e=>keys[e.code]=0;onblur=reset;let lx,ly;
+let freeLook=true, sample=null;
+function follow(v){freeLook=v;sample=null;$('mode').textContent=v?'移鼠轉向 · 點一下鎖定':'轉向暫停 · 點畫面恢復'}
+document.onpointerlockchange=()=>{reset();follow(!!document.pointerLockElement)};
+view.onpointerleave=()=>sample=null;
+view.onpointerdown=e=>{
+ if(!$('panel').hidden){menu();return}
+ if(e.pointerType==='mouse'&&!inspecting){
+ if(e.button===0){follow(true);try{view.requestPointerLock?.()?.catch(()=>{})}catch{}}
+ return}
+ lx=e.clientX;ly=e.clientY;drag=e.pointerId;view.setPointerCapture(drag)
+}
 function look(dx,dy){if(inspecting){turn+=dx*.009;return}yaw+=dx*.004;pitch=Math.max(-1.15,Math.min(.84,pitch-dy*.0038))}
-view.onpointermove=e=>{if(e.pointerId==drag&&!document.pointerLockElement){look(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY}}
-document.onmousemove=e=>{if(document.pointerLockElement)look(e.movementX,e.movementY)}
+view.onpointermove=e=>{
+ if(document.pointerLockElement||!$('panel').hidden)return;
+ if(e.pointerType==='mouse'&&!inspecting){
+ if(sample&&freeLook&&!e.altKey)look(e.clientX-sample[0],e.clientY-sample[1]);
+ sample=[e.clientX,e.clientY];return}
+ if(e.pointerId===drag){look(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY}}
+document.onmousemove=e=>{if(document.pointerLockElement===view&&!inspecting&&$('panel').hidden)look(e.movementX,e.movementY)}
 view.onlostpointercapture=()=>drag=null;
+let found=0,eligible=-1,noticeTimer;
+try{found=Number(localStorage.getItem('hf.room.medals.1'))&7}catch{}
+const medals=[
+ [-1.19,.88,-.96,'明鏡止水','心','#74ebff','客廳的茶杯旁'],
+ [3.14,1.31,-3.91,'雷射光束','技','#ff9476','遊戲手把上方'],
+ [-2.12,1.56,6.56,'交班以後','志','#ffda72','走廊中間的畫']
+].map(([a,b,d,title,glyph,tint,hint],i)=>{
+ const root=set(new T.Group(),a,b,d,scene);
+ const badge=tex((c,n)=>{
+ c.translate(n/2,n/2);c.fillStyle='#102036';c.strokeStyle=tint;
+ for(let r of [117,101]){c.beginPath();c.arc(0,0,r,0,7);c.lineWidth=r===117?10:2;c.fill();c.stroke()}
+ c.fillStyle=tint;c.textAlign='center';c.font='bold 122px sans-serif';c.fillText(glyph,0,42);
+ for(let j=0;j<4;j++){c.rotate(Math.PI/2);c.fillRect(-5,86,10,10)}
+ },256);
+ let face=new T.Mesh(new T.PlaneGeometry(.29,.29),new T.MeshBasicMaterial({map:badge,transparent:true,depthWrite:false}));root.add(face);
+ let halo=new T.Mesh(new T.TorusGeometry(.162,.004,6,48),flat(tint));root.add(halo);
+ for(let j=0;j<6;j++)ball(Math.cos(j*1.047)*.19,Math.sin(j*1.047)*.19,0,.012,.012,.012,halo.material,halo)
+ return {root,halo,a,b,d,title,hint}
+});
+function progress(){
+ let count=0;
+ $('clues').textContent=medals.map(({root,title,hint},i)=>{root.visible=!(found&(1<<i));if(!root.visible)count++;return root.visible?'◇ '+hint:'◆ '+title}).join('　');
+ $('count').textContent='◆  '+count+' / 3';$('again').hidden=found!==7
+}
+progress();
+function updateMedals(t){
+ eligible=-1;
+ medals.forEach(({root,halo,a,b,d},i)=>{
+ if(!root.visible)return;
+ root.position.y=b+.042*Math.sin(t*2+i);root.quaternion.copy(camera.quaternion);halo.rotation.z=t;
+ if(Math.hypot(x-a,z-d)<1.85&&[0,5,2][i]===zone)eligible=i
+ });
+ $('take').hidden=eligible<0;if(eligible>=0)$('take').textContent='F　拾取「'+medals[eligible].title+'」'
+}
+function announce(msg){clearTimeout(noticeTimer);$('note').textContent=msg;noticeTimer=setTimeout(()=>$('note').textContent='',4500)}
+function collect(){
+ if(eligible<0||inspecting||!$('panel').hidden)return;
+ let i=eligible;eligible=-1;found|=1<<i;progress();$('take').hidden=true;
+ try{localStorage.setItem('hf.room.medals.1',String(found))}catch{}
+ if(found===7)celebrate();else announce('◆  '+medals[i].title+'　'+$('count').textContent)
+}
+$('take').onclick=collect;
+let finale={value:-1},started=-1;
+for(let m of windowsHF){
+ m.uniforms.finale=finale;
+ m.fragmentShader='uniform float finale;\n'+m.fragmentShader.replace('#include <colorspace_fragment>',`
+ if(finale>=0.){
+ vec2 uv=q;if(uv.y<.337){uv.y=.674-uv.y;uv.x+=.012*sin(uv.y*77.+tick*3.);}
+ for(int j=0;j<4;j++){
+ float k=float(j),time=finale-k*.69;
+ float t=mod(time,2.76);
+ vec2 center=vec2(.15+k*.227,.66+.095*sin(k*4.+floor(time/2.76)));
+ vec2 delta=(uv-center)*vec2(1.8,1.);
+ vec3 col=mix(vec3(.24,.83,1.),vec3(1.,.37,.14),mod(k,2.));
+ if(time>0.&&t<.48){delta.y+=.64*(.48-t);gl_FragColor.rgb+=col*.00009/(.00003+dot(delta,delta));}
+ else if(time>0.&&t<2.25){
+ float h=t-.48;delta.y+=h*h*.075;
+ float a=atan(delta.y,delta.x);float ray=floor(a*5.+.5);
+ float r=(1.-exp(-h*3.))*(.15+.075*sin(ray*47.36));
+ float e=length(delta-vec2(cos(ray*.2),sin(ray*.2))*r);
+ gl_FragColor.rgb+=col*(.000075/(.000024+e*e))*(1.-smoothstep(.35,1.77,h))*(q.y<.337?.29:1.);
+ }}
+ }
+ #include <colorspace_fragment>`)
+}
+function celebrate(){
+ go(0);x=-1.5;z=-4.11;yaw=0;pitch=.098;if(!fp)toggle();setTime(2);started=performance.now();
+ announce('集齊三枚徽章　✦　港灣煙火 · LIFE IS 鬥志')
+}
+$('again').onclick=celebrate;
 let stick=$('stick');function steer(e){if(e.pointerId!=jid)return;let r=stick.getBoundingClientRect(),u=e.clientX-r.x-53,v=e.clientY-r.y-53,l=Math.max(34,Math.hypot(u,v));joy=[u/l,v/l];$('knob').style.transform='translate('+joy[0]*33+'px,'+joy[1]*33+'px)'}
 stick.onpointerdown=e=>{jid=e.pointerId;stick.setPointerCapture(jid);steer(e)};stick.onpointermove=steer;stick.onlostpointercapture=()=>{jid=null;joy=[0,0];$('knob').style.transform=''}
 $('run').onpointerdown=e=>{running=true;$('run').setPointerCapture(e.pointerId);$('run').classList.add('on')};$('run').onlostpointercapture=()=>{running=false;$('run').classList.remove('on')}
@@ -519,6 +609,6 @@ for(let d=.04;d<wanted;d+=.05){let a=x-sn*d*cp,b=z+cs*d*cp,y=h-sp*d;if(y>2.83||y
 dist=Math.min(wanted,dist+dt*4);hero.visible=foot.visible=dist>1.38;let reach=hero.visible?dist:dist*.16;camera.position.set(x-sn*cp*reach,h-sp*reach,z+cs*cp*reach);camera.rotation.set(pitch,-yaw,0,'YXZ');
 let q=z>9.3?1:z>4?(x>-.74?3:2):x>1.35&&z<-.55?(z< -2.8?5:6):z>1.23&&x> -1.56?4:0;
 if(q!=zone){zone=q;$('loc').textContent=spots[q][0];say()}
-nearby=actions.slice().sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1])).find(([a,b])=>Math.hypot(x-a,z-b)<2.35&&(a!=.95||x<1.2)&&(a!=3.26||x>1.44)&&(a!=3.37||z< -2.7));$('act').hidden=!nearby;if(nearby)$('act').textContent='E　'+nearby[2];map();clockHF.value=now*.001;render.render(scene,camera);requestAnimationFrame(frame)}
+nearby=actions.slice().sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1])).find(([a,b])=>Math.hypot(x-a,z-b)<2.35&&(a!=.95||x<1.2)&&(a!=3.26||x>1.44)&&(a!=3.37||z< -2.7));$('act').hidden=!nearby;if(nearby)$('act').textContent='E　'+nearby[2];updateMedals(now*.001);finale.value=started>=0&&now-started<16560&&phase===2?(now-started)*.001:-1;map();clockHF.value=now*.001;render.render(scene,camera);requestAnimationFrame(frame)}
 frame(prev);
 </script></html>
