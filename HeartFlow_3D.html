@@ -7,12 +7,15 @@
 #ward section{position:fixed;left:4%;top:6%;text-shadow:0 1px 10px #101925}#ward nav{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap}#exitHero{position:fixed;right:4%;top:5%}
 @media(max-width:800px){#inspect{top:63px;right:10px}#ward section{top:4%}#ward h1{font-size:17px}}
 @media(max-width:368px){#tools{top:92px;flex-direction:column}#inspect{top:40px}header{padding:8px}}
+#weather{position:fixed;top:84px;right:132px;color:#f7d498}#weather:hover,#weather:active{color:#182433;background:#ffd583}.ins #weather{display:none}
+@media(pointer:coarse),(max-width:800px){#weather{top:63px;right:100px}#inspect{top:63px;right:10px}}
+@media(max-width:368px){#weather{top:40px;right:99px}#inspect{top:40px}}
 </style>
-<canvas id=view></canvas><button id=inspect>人物檢視</button><div id=ward><section><small>HF / PORT 01</small><h1>場站專責人員</h1></section><button id=exitHero>返回導覽</button><nav><button id=spin>轉身</button> <button id=zoom>全身</button>　左右拖曳旋轉</nav></div><header><small>HF / HOME TOUR</small><h1 id=loc>客廳</h1></header><div id=tools><button id=cam>切第一人稱</button><button id=voice>▷ 導覽</button><button id=menu>地圖</button></div>
+<canvas id=view></canvas><button id=weather title="切換日光、夕照、夜景 (L)">夕照 ↻</button><button id=inspect>人物檢視</button><div id=ward><section><small>HF / PORT 01</small><h1>場站專責人員</h1></section><button id=exitHero>返回導覽</button><nav><button id=spin>轉身</button> <button id=zoom>全身</button>　左右拖曳旋轉</nav></div><header><small>HF / HOME TOUR</small><h1 id=loc>客廳</h1></header><div id=tools><button id=cam>切第一人稱</button><button id=voice>▷ 導覽</button><button id=menu>地圖</button></div>
 <div id=mini><canvas id=map width=196 height=392></canvas>空間導覽</div>
 <footer><b>WASD</b> 移動　 <b>滑鼠拖曳</b> 環視　 <b>Shift</b> 跑步　 <b>V</b> 視角　 <b>M</b> 地圖</footer>
 <div id=stick><div id=knob></div></div><button id=run>跑步</button><button id=act hidden></button><div id=caption></div>
-<div id=panel hidden><button style="float:right" id=closeP>X</button><small>QUICK TRAVEL</small><h2>想去哪裡？</h2><div id=places></div><p>點選地點直達，或沿走廊自由探索。靠近電視和遊戲桌時，可按 E 操作。</p><p>電腦用 WASD 或方向鍵走動，拖曳看四周，雙擊畫面鎖定滑鼠，Esc 解除。手機用左搖桿移動，右側滑動轉頭，按住跑步加速。</p><p>開啟語音導覽後，進入各區會自動解說。再次點選可關閉。</p><small>依影片重建 · 尺寸為估算</small></div>
+<div id=panel hidden><button style="float:right" id=closeP>X</button><small>QUICK TRAVEL</small><h2>想去哪裡？</h2><div id=places></div><p>點選地點直達，或沿走廊自由探索。靠近電視和遊戲桌時，可按 E 操作。</p><p>電腦用 WASD 或方向鍵走動，拖曳看四周，雙擊畫面鎖定滑鼠，Esc 解除。手機用左搖桿移動，右側滑動轉頭，按住跑步加速。</p><p>點右上角的時段按鈕或按 L 可切換日光、夕照與夜景。窗外為想像的港灣景色。開啟語音導覽後，進入各區會自動解說。再次點選可關閉。</p><small>依影片重建 · 尺寸為估算</small></div>
 <script>
 /*The MIT License
 
@@ -224,7 +227,42 @@ box(0,-.064,4,8,.125,20,floor);box(0,3.03,4,8,.16,20,white);
 wall(0,-6,8,.14);wall(0,14,8,.14);wall(-4,4,.14,20);wall(4,4,.14,20);
 for(let z of [4,9.3]){wall(-3.2,z,1.6,.14);wall(1.6,z,4.8,.14);box(-1.6,2.65,z,1.6,.6,.14,cream);for(let x of [-2.39,-.81])box(x,1.18,z,.065,2.36,.2,oak)}
 wall(-2.46,6.65,.12,5.3);wall(-.74,5.23,.12,2.46);wall(-.74,8.53,.12,1.54);wall(1.64,6.65,4.72,.12);wall(2.45,7.98,.12,2.65);
-function windowAt(x,z,w){box(x,1.72,z,w,1.81,.09,oak);box(x,1.72,z+.06,w-.1,1.7,.06,flat('#fffbee'));box(x,.83,z+.13,w+.14,.09,.3,white);for(let i=0;i<7;i++)box(x,2.55-i*.14,z+.14,w+.06,.16,.08,i%2?'#bcae7b':'#caba89',.025);box(x,1.25,z+.12,.05,.8,.05,cream);light(x,1.35,z+.48,3,4,0xcdeaff)}
+const windowsHF=[],clockHF={value:0},phaseHF={value:1};
+function harbor(i){
+return tex((c,n)=>{
+ let seed=12923,r=()=>((seed=seed*16807%2147483647)/2147483647);
+ let g=c.createLinearGradient(0,0,0,680);
+ [0,.57,.88,1].forEach((v,j)=>g.addColorStop(v,[['#2987bd','#81cef0','#ffe8bd','#ebe8c3'],['#514a87','#ed8984','#ffc170','#ffe697'],['#06132e','#183559','#455383','#966083']][i][j]));
+ c.fillStyle=g;c.fillRect(0,0,n,n);
+ if(i===2){for(let j=0;j<345;j++){c.fillStyle='#d9e9ff';c.fillRect(r()*n,r()*480,1.3,2)}}
+ let x=718,y=[288,464,279][i];g=c.createRadialGradient(x,y,20,x,y,156);g.addColorStop(0,'#ffffdbb0');g.addColorStop(1,'#fff6ad00');c.fillStyle=g;c.fillRect(x-160,y-160,320,320);c.fillStyle='#fff6cd';c.beginPath();c.ellipse(x,y,26,44,0,0,7);c.fill()
+ for(let j=0;j<49;j++){let X=r()*1100,Y=r()*400+100;c.fillStyle=['#ffffff36','#ffeab32b','#869eee12'][i];c.beginPath();c.ellipse(X,Y,r()*94+20,r()*8+2,-.07,0,7);c.fill()}
+ for(let k=0;k<3;k++){
+ c.fillStyle=[['#96b4c3','#7592aa','#45667d'],['#b27481','#885c77','#4c4563'],['#293657','#202b48','#111c32']][i][k]
+ c.beginPath();c.moveTo(0,690);for(let j=0;j<=1024;j+=4)c.lineTo(j,528+45*k+29*Math.cos(.021*j+k)+17*Math.sin(.047*j)+r()*8);c.lineTo(1024,690);c.fill()
+ }
+ for(let j=0;j<97;j++){let X=r()*n,H=24+r()*108,W=9+r()*27;c.fillStyle=['#648098','#58455e','#0f2035'][i];c.fillRect(X,668-H,W,H);for(let a=3;a<W-2;a+=6)for(let b=5;b<H;b+=10)if(r()<.44){c.fillStyle=['#bbd9e0','#ffca89','#ffe5a6'][i];c.fillRect(X+a,667-b,2.5,4)}}
+ c.fillStyle=['#456885','#423c59','#0d1b33'][i];c.fillRect(492,437,36,234);c.fillRect(481,509,58,158);c.fillRect(507,388,5,90);
+ for(let j=0;j<14;j++){c.fillStyle=i?'#f9ce9977':'#d0f4ff88';c.fillRect(495,446+j*13,29,3)}
+ function line(w,...q){c.lineWidth=w;c.beginPath();for(let j=0;j<q.length;j+=2)c.lineTo(q[j],q[j+1]);c.stroke()}
+ for(let X of [95,229,312,815,927]){c.strokeStyle=['#234360','#303044','#081426'][i];line(8,X-17,677,X-6,561,X+11,561,X+27,677);line(7,X-49,551,X+104,534);line(3,X-43,551,X+2,471,X+88,536,X-6,551,X+2,471,X+15,551);line(2,X+68,540,X+68,604);c.fillStyle='#ffd495';c.fillRect(X,466,5,7)}
+ c.fillStyle=['#2a546c','#382e4a','#09162c'][i];c.fillRect(0,665,n,15)
+ c.save();c.beginPath();c.rect(0,680,n,344);c.clip();c.translate(0,1360);c.scale(1,-1);c.drawImage(c.canvas,0,0);c.restore();c.fillStyle=['#056d94ac','#8d4d724d','#00193487'][i];c.fillRect(0,680,n,344)
+ for(let j=0;j<2600;j++){c.fillStyle=j%3?'#0b223b40':'#ffffdd36';c.fillRect(r()*n,680+r()*346,2+r()*29,1+r()*2)}
+ for(let j=0;j<160;j++){c.fillStyle='#ffedaf83';c.fillRect(x+(r()-.5)*90,681+r()*343,r()*19,2)}
+},1024)}
+const skies=[0,1,2].map(harbor);
+function windowAt(x,z,w){
+ box(x,1.72,z,w,1.81,.09,oak);
+ let m=new T.ShaderMaterial({uniforms:{pic:{value:skies[1]},tick:clockHF,offset:{value:x<0?0:.23}},vertexShader:'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ uniform sampler2D pic; uniform float tick,offset;varying vec2 v;
+ void main(){vec2 q=v; q.x=q.x*(1.-offset)+offset;float wave=1.-smoothstep(.30,.337,q.y);q.x+=wave*(.009*sin(q.y*299.+tick*2.)+.005*sin(q.y*137.+tick));q.y+=wave*.004*sin(q.x*36.+tick*1.7);gl_FragColor=texture2D(pic,q);
+ #include <colorspace_fragment>
+ }`});
+ windowsHF.push(m);set(new T.Mesh(new T.PlaneGeometry(w-.11,1.72),m),x,1.72,z+.068);
+ box(x,.83,z+.13,w+.14,.09,.3,white);for(let i=0;i<3;i++)box(x,2.555-i*.079,z+.14,w+.06,.104,.088,i%2?'#bcae7b':'#d1be91',.024)
+ for(let dx of [-.47,.47,.105])box(x+w*dx,1.71,z+.105,.043,1.72,.052,'#544536');light(x,1.45,z+.51,2.6,4,0xcceaff)
+}
 windowAt(-1.45,-5.87,3.45);windowAt(2.42,-5.87,2.13);
 function screen(x,y,z,w,h,rot=0,on=false){let p=set(new T.Group(),x,y,z);p.rotation.y=rot;box(0,0,0,w,h,.077,'#10151b',.028,p);let face=box(0,0,.042,w-.049,h-.05,.014,'#182737',0,p);
 let graphic=tex((c,n)=>{let g=c.createLinearGradient(0,0,0,n);g.addColorStop(0,'#172d5b');g.addColorStop(.58,'#e48f74');g.addColorStop(1,'#182d48');c.fillStyle=g;c.fillRect(0,0,n,n);c.fillStyle='#ffdf90';c.beginPath();c.ellipse(340,215,43,73,0,0,7);c.fill();for(let i=0;i<5;i++){c.fillStyle=['#765576','#534b6a','#303d60','#142f4c','#0a1a2c'][i];c.beginPath();c.moveTo(0,n);for(let j=0;j<=n;j++)c.lineTo(j,255+i*44+35*Math.sin(j/56+i*2)+21*Math.cos(j/19+i));c.lineTo(n,n);c.fill()}c.fillStyle='white';c.font='bold 29px sans-serif';c.fillText('H E A R T F L O W',32,90)});let art=new T.MeshBasicMaterial({map:graphic});function toggle(){on=!on;face.material=on?art:mat('#182737')}if(on){on=false;toggle()}return toggle}
@@ -375,7 +413,7 @@ function go(i){[,x,z,yaw]=spots[i];dir=yaw;pitch=[-.20,-.26,-.16,-.37,-.27,-.34,
 spots.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);$('places').append(b)})
 const actions=[[.95,-1.29,'電視開關',tv],[3.37,-4.52,'螢幕開關',pc],[-3.54,11.83,'電視開關',tv2],[3.26,-2,'近看收藏',()=>{x=2.31;z=-2;yaw=1.571;pitch=-.22;if(!fp)toggle()}]];
 $('act').onclick=()=>nearby?.[3]();
-onkeydown=e=>{if(e.repeat)return;let k=e.code;if(k=='KeyC'||(k=='Escape'&&inspecting))return showHero();if(inspecting)return;if(k=='KeyM'||(k=='Escape'&&!$('panel').hidden))return menu();if(!$('panel').hidden)return;if(k=='KeyV')toggle();if(k=='KeyE')nearby?.[3]();if(k=='KeyR')go(0);keys[k]=1}
+onkeydown=e=>{if(e.repeat)return;let k=e.code;if(k=='KeyC'||(k=='Escape'&&inspecting))return showHero();if(inspecting)return;if(k=='KeyM'||(k=='Escape'&&!$('panel').hidden))return menu();if(!$('panel').hidden)return;if(k=='KeyL')setTime((phase+1)%3);if(k=='KeyV')toggle();if(k=='KeyE')nearby?.[3]();if(k=='KeyR')go(0);keys[k]=1}
 onkeyup=e=>keys[e.code]=0;onblur=reset;document.onpointerlockchange=reset;
 view.ondblclick=()=>{if(!inspecting&&matchMedia('(pointer:fine)').matches)view.requestPointerLock?.()?.catch(()=>{})}
 let lx,ly;view.onpointerdown=e=>{lx=e.clientX;ly=e.clientY;if(!$('panel').hidden){menu();return}drag=e.pointerId;view.setPointerCapture(drag)}
@@ -389,6 +427,69 @@ $('run').onpointerdown=e=>{running=true;$('run').setPointerCapture(e.pointerId);
 function ok(a,b){return !blocks.some(([l,t,r,u])=>a>l-.22&&a<r+.22&&b>t-.22&&b<u+.22)}
 let ctx=$('map').getContext('2d')
 function map(){let c=ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,196,392);c.setTransform(19,0,0,19,98,120);c.fillStyle='#51616a';c.fillRect(-4,-6,8,20);c.fillStyle='#172632';c.fillRect(-4,4,1.5,5.3);c.fillRect(-.7,4,4.7,2.6);c.fillRect(2.45,6.6,1.55,2.7);for(let [l,t,r,u,h] of blocks){c.fillStyle=h>=2.9?'#faf3e1':'#829199';c.fillRect(l,t,r-l,u-t)}c.translate(x,z);c.rotate(yaw);c.beginPath();c.moveTo(0,-.67);c.lineTo(.44,.43);c.lineTo(0,.27);c.lineTo(-.44,.43);c.closePath();c.fillStyle='#ffcb70';c.strokeStyle='#152637';c.lineWidth=.12;c.stroke();c.fill()}
+// Ambient materials and lighting
+const hfSun=scene.children.find(o=>o.isDirectionalLight),hfSky=scene.children.find(o=>o.isHemisphereLight);
+render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;render.shadowMap.autoUpdate=false;
+hfSun.castShadow=true;hfSun.shadow.mapSize.setScalar(matchMedia('(pointer:coarse)').matches?1024:2048);
+Object.assign(hfSun.shadow.camera,{left:-9,right:9,top:10,bottom:-10,near:.1,far:40});hfSun.shadow.camera.updateProjectionMatrix();hfSun.shadow.bias=-.00024;hfSun.shadow.normalBias=.019;hfSun.target.position.set(0,0,2.8);scene.add(hfSun.target)
+let fabric=tex((c,n)=>{c.fillStyle='#fafafa';c.fillRect(0,0,n,n);for(let i=0;i<n;i+=3){c.fillStyle='#33333316';c.fillRect(i,0,1,n);c.fillRect(0,i,n,1)}},256);fabric.wrapS=fabric.wrapT=T.RepeatWrapping;fabric.repeat.set(3,3);
+for(let color of [blue,'#c9c9b9','#aeb5af','#355856','#536e7e']){let m=mat(color);m.map=fabric;m.bumpMap=fabric;m.bumpScale=.008}
+floor.roughness=.52;floor.bumpMap=floor.map;floor.bumpScale=.013;oak.roughness=.53
+let rug=tex((c,n)=>{c.fillStyle='#d2bfa2';c.fillRect(0,0,n,n);for(let i=0;i<n;i+=3){c.fillStyle='#62442b20';c.fillRect(0,i,n,1)}for(let i of [12,19,40,44]){c.strokeStyle='#574d43';c.lineWidth=2;c.strokeRect(i,i,n-2*i,n-2*i)}c.strokeStyle='#776c5980';for(let x=0;x<6;x++)for(let y=0;y<8;y++){c.beginPath();let u=83+x*69,v=73+y*52;c.moveTo(u-30,v);c.lineTo(u,v+22);c.lineTo(u+30,v);c.lineTo(u,v-22);c.closePath();c.stroke()}});
+box(-1.19,.002,-1.22,2.26,.006,2.42,new T.MeshStandardMaterial({map:rug}));
+shade(-1.17,-1.1,1.62,1.91,.004);
+for(let i=0;i<3;i++){
+ let Z=-2.73+i*1.19;
+ box(-3.892,1.79,Z,.063,1.13,.89,oak);box(-3.85,1.79,Z,.026,1.075,.835,cream)
+ let art=tex((c,n)=>{c.fillStyle=['#d8b58b','#245166','#b55e4e'][i];c.fillRect(0,0,n,n);c.fillStyle='#ffe0a3';c.beginPath();c.arc(135+110*i,176,86,0,7);c.fill();for(let j=0;j<4;j++){c.fillStyle=['#759699','#446274','#233f4f','#122e43'][j];c.beginPath();c.moveTo(0,n);for(let x=0;x<=n;x++)c.lineTo(x,265+j*55+39*Math.sin(x*.011+i+j)+15*Math.sin(x*.024));c.lineTo(n,n);c.fill()}});
+ set(new T.Mesh(new T.PlaneGeometry(.736,.96),new T.MeshStandardMaterial({map:art})),-3.833,1.79,Z).rotation.y=Math.PI*.5
+}
+for(let s of [-1,1]){box(s*3.83,2.824,-1,.21,.15,9.84,cream);box(s*3.716,2.868,-1,.025,.034,9.79,glow)}
+for(let j=0;j<4;j++)box(3.145,.815+.525*j,-2.03,.065,.021,1.71,glow);
+box(3.38,1.72,1.82,.11,.028,2.83,glow)
+box(3.35,2.073,-4.51,.1,.025,2.55,glow)
+for(let j=0;j<2;j++){let z=-5.34+j*1.58;box(3.41,1.1,z,.205,.375,.205,ink,.018);for(let i=0;i<2;i++){let m=rod(3.302,1.025+i*.163,z,i?.049:.072,.025,'#465262');m.rotation.z=Math.PI/2;ball(3.28,1.025+i*.163,z,.012,.027,.027,blackHF())}}
+function blackHF(){return '#12171b'}
+for(let j=0;j<5;j++){let a=j*1.2;ball(.335+.113*Math.cos(a),.887,1.57+.12*Math.sin(a),.071,.076,.074,['#d7512e','#d79228','#89a849'][j%3])}
+rod(.335,.828,1.57,.21,.086,'#775238',world,.65)
+for(let j=0;j<3;j++){let z=10.48+j*1.37;box(3.92,1.36,z,.036,2.69,1.34,timberPanel())}
+function timberPanel(){return oak}
+for(let j=0;j<20;j++)box(3.887,1.36,10.06+j*.19,.038,2.68,.033,'#895433')
+for(let z of [10.38,13.33])light(3.03,1.14,z,.8,2.44,0xffba80)
+light(2.94,1.79,-1.94,1.09,2.1,0xffe6ce);light(3,1.62,-4.25,1.3,2.84,0x93cdff);light(2.97,1.53,1.8,.98,2.8,0xffc996)
+const lightList=scene.children.filter(o=>o.isPointLight);lightList.forEach(o=>{o.userData.initial=o.intensity;o.userData.tint=o.color.clone()})
+const hfMaterials=new Set();
+world.traverse(m=>{if(!m.isMesh||!m.material.isMeshStandardMaterial)return;
+ m.receiveShadow=true;m.castShadow=!walls.includes(m)&&m.position.y<2.68&&m.position.y>.02&&!m.material.transparent;
+ hfMaterials.add(m.material)
+});
+for(let m of hfMaterials){m.onBeforeCompile=s=>{
+ s.uniforms.hfPhase=phaseHF;
+ s.vertexShader='varying vec3 hfP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nhfP=(modelMatrix*vec4(transformed,1.)).xyz;');
+ s.fragmentShader='varying vec3 hfP;uniform float hfPhase;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+ float span=hfP.z>9.3?hfP.z-9.45:hfP.z+5.8;
+ vec2 p=vec2(hfP.x+span*(hfPhase<.5?.25:.42),hfP.y+span*(hfPhase<.5?.59:.278));
+ float edge=hfP.z>9.3?.74-abs(p.x-.29):max(1.63-abs(p.x+1.45),.97-abs(p.x-2.42));
+ float slit=abs(p.x-(hfP.z>9.3?.46:(p.x<.6?-1.09:2.64)));
+ float pane=smoothstep(-.038,.04,min(edge,min(p.y-.9,2.34-p.y)))*smoothstep(.007,.062,slit);
+ float lightMask=hfPhase<1.5?pane:0.;
+ outgoingLight*=.79+.21*smoothstep(0.,.22,min(3.96-abs(hfP.x),hfP.y+.04));
+ outgoingLight+=diffuseColor.rgb*lightMask*(hfPhase<.5?vec3(.53,.44,.29):vec3(.93,.44,.13))*getShadowMask();
+ #include <opaque_fragment>`.replace('getShadowMask()','hfVisibility'));
+ s.fragmentShader=s.fragmentShader.replace('float span=','float hfVisibility=1.;\n#if NUM_DIR_LIGHT_SHADOWS > 0\nDirectionalLightShadow hs=directionalLightShadows[0];hfVisibility=getShadow(directionalShadowMap[0],hs.shadowMapSize,hs.shadowBias,hs.shadowRadius,vDirectionalShadowCoord[0]);\n#endif\nfloat span=')
+}}
+let phase=1;
+function setTime(i){phase=phaseHF.value=i;
+ let night=i===2;
+ for(let m of windowsHF)m.uniforms.pic.value=skies[i];
+ hfSun.position.set(i===0?4:7,night?8:i===0?10:4.65,-14);hfSun.color.set([0xfff7dd,0xffbd82,0x94bfff][i]);hfSun.intensity=[1.26,1.05,.42][i];
+ hfSky.color.set([0xeaf8ff,0xffede5,0x9cb9f0][i]);hfSky.intensity=[1.54,1.16,.58][i];hfSky.groundColor.set([0xd9c9bd,0xd2ab9b,0x938c9c][i]);
+ for(let l of lightList){let edge=l.position.z< -5||l.position.z>9.6&&l.position.z<10.1;l.intensity=l.userData.initial*(edge?[1.52,1.26,.42][i]:[.69,.93,1.16][i]);l.color.copy(l.userData.tint);if(edge)l.color.set([0xe7f6ff,0xffb672,0x71aaff][i])}
+ glow.color.set([0xfff6db,0xffdd98,0xffcc85][i]);render.shadowMap.needsUpdate=true;
+ $('weather').textContent=['日光','夕照','夜景'][i]+'  ↻'
+}
+$('weather').onclick=()=>setTime((phase+1)%3);setTime(1)
+
 let prev=performance.now(),dist=1.85;
 let inspecting=false,turn=2.69,zoom=true;
 const studio=new T.Scene(),lens=new T.PerspectiveCamera(34,1,.01,12);
@@ -418,6 +519,6 @@ for(let d=.04;d<wanted;d+=.05){let a=x-sn*d*cp,b=z+cs*d*cp,y=h-sp*d;if(y>2.83||y
 dist=Math.min(wanted,dist+dt*4);hero.visible=foot.visible=dist>1.38;let reach=hero.visible?dist:dist*.16;camera.position.set(x-sn*cp*reach,h-sp*reach,z+cs*cp*reach);camera.rotation.set(pitch,-yaw,0,'YXZ');
 let q=z>9.3?1:z>4?(x>-.74?3:2):x>1.35&&z<-.55?(z< -2.8?5:6):z>1.23&&x> -1.56?4:0;
 if(q!=zone){zone=q;$('loc').textContent=spots[q][0];say()}
-nearby=actions.slice().sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1])).find(([a,b])=>Math.hypot(x-a,z-b)<2.35&&(a!=.95||x<1.2)&&(a!=3.26||x>1.44)&&(a!=3.37||z< -2.7));$('act').hidden=!nearby;if(nearby)$('act').textContent='E　'+nearby[2];map();render.render(scene,camera);requestAnimationFrame(frame)}
+nearby=actions.slice().sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1])).find(([a,b])=>Math.hypot(x-a,z-b)<2.35&&(a!=.95||x<1.2)&&(a!=3.26||x>1.44)&&(a!=3.37||z< -2.7));$('act').hidden=!nearby;if(nearby)$('act').textContent='E　'+nearby[2];map();clockHF.value=now*.001;render.render(scene,camera);requestAnimationFrame(frame)}
 frame(prev);
 </script></html>
