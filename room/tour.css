@@ -1,0 +1,39 @@
+body.clean>:not(#view,#arcade,#guest){display:none!important}
+#quality{display:flex;margin:4px 0 8px}
+#quality button{flex:1}
+#panel hr{border:none;border-top:1px solid #fff2;margin:16px 0}
+#panel{scrollbar-width:thin}
+#view{background:#162432}
+#mini{padding:7px 8px 10px}
+#map{width:76px}
+header,footer,#mini,button{border-radius:11px;background:#10212bd4;border:1px solid #ffffff29;box-shadow:0 4px 18px #0001}
+header{padding:11px 15px}
+footer{padding:11px 16px}
+@media (pointer:coarse),(max-width:800px){
+ #map{width:46px}
+ #mini{padding:4px}
+ header{padding:8px 11px}
+ #music{right:10px}
+ #panel button{min-height:40px}
+}
+@media(max-width:480px){
+ header small{display:none}
+ header h1{font-size:15px;letter-spacing:1px}
+ #mini{top:89px}
+ #tools{gap:4px}
+ #tools button{font-size:12px;padding:10px 8px}
+ #music{top:108px}
+ #power{bottom:205px}
+ #act{bottom:145px}
+ #take{bottom:196px}
+ #invite{left:auto;right:8px;bottom:146px}
+ #caption{bottom:250px}
+}
+@media(max-width:368px){
+ #tools{flex-direction:row;top:10px}
+ #weather,#inspect{top:57px}
+ #music{top:105px;right:10px}
+ header{left:6px;padding:6px}
+ #tools button{padding:9px 6px}
+}
+@media(max-height:510px){#mini{display:none}}
